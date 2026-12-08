@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from retrieval.chunking import PROCESSED, read_jsonl
 from retrieval.embeddings import MODELS
 from retrieval.geo import Gazetteer, parse_coord
+from retrieval.lexical import Lexicon
 
 INDEX = ROOT / "data" / "index"
 COLLECTION = "chunks"
@@ -68,6 +69,9 @@ def main() -> int:
     gazetteer = Gazetteer.build(PROCESSED)
     gazetteer.save(args.index / "gazetteer.json")
     print(f"Gazetteer : {len(gazetteer.names)} noms de lieux, {len(gazetteer.ambiguous)} ambigus")
+    lexicon = Lexicon.build(args.index / args.model / "chunks.jsonl")
+    lexicon.save(args.index / "lexicon.json")
+    print(f"Lexique : {len(lexicon.df)} mots, {len(lexicon.postings)} mots rares indexés")
 
     n = build(args.model, args.index)
     print(f"Qdrant : {n} chunks indexés dans {QDRANT_URL} ({time.time() - t0:.0f} s)")

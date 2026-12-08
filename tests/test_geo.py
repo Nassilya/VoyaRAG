@@ -15,6 +15,7 @@ GAZ = Gazetteer(
         "cote d'azur": ["Côte d'Azur"],
         "aachen": ["Aix-la-Chapelle"],
         "luxembourg": ["Luxembourg", "Luxembourg (ville)"],
+        "valence": ["Valence (Espagne)", "Valence (France)"],
         "new york": ["New York"],
         "york": ["York"],
     },
@@ -50,8 +51,9 @@ def test_alias_and_elision():
     assert titles("Plages de la Côte d'Azur") == ["Côte d'Azur"]
 
 
-def test_homonyms_are_all_returned():
-    assert titles("Que voir au Luxembourg ?") == ["Luxembourg", "Luxembourg (ville)"]
+def test_homonyms_prefer_main_title():
+    assert titles("Que voir au Luxembourg ?") == ["Luxembourg"]
+    assert titles("Que voir à Valence ?") == ["Valence (Espagne)", "Valence (France)"]
 
 
 def test_coordinates():

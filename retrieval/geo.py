@@ -90,7 +90,8 @@ class Gazetteer:
                     if key in self.ambiguous and not variant[0][:1].isupper():
                         continue
                     used.update(span)
-                    for title in self.names[key]:
+                    titles = self.names[key]
+                    for title in [t for t in titles if "(" not in t] or titles:
                         lat, lon = self.coords.get(title, [None, None])
                         found.append(Place(title, " ".join(variant), lat, lon))
                     break

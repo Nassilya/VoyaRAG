@@ -14,6 +14,12 @@ docker run -d --name voyarag-qdrant --restart unless-stopped -p 127.0.0.1:6333:6
 python -m retrieval.index --model bge-m3
 ```
 
+Si Qdrant est déjà chargé, seul le lexique (mots rares et correction des fautes) est à générer :
+
+```
+python -m retrieval.lexical
+```
+
 Puis, sous Windows, avec `PYTHONUTF8=1` :
 
 ```

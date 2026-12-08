@@ -19,6 +19,7 @@ K = 8
 EXCERPTS = 3
 PER_TAB = 6
 MIN_SCORE = 0.5
+MIN_SCORE_PLACE = 0.4
 TABS = {"voir": "voir", "faire": "faire", "acheter": "faire", "manger": "manger", "sortir": "sortir",
         "se loger": "dormir", "aller": "pratique", "circuler": "pratique"}
 KEEP = ("nom", "description", "adresse", "horaire", "prix", "type")
@@ -41,12 +42,16 @@ class Backend:
         self.lock = threading.Lock()
 
     def ask(self, question: str, history: list[dict], place: str | None) -> dict:
-        if not place and not self.retriever.gazetteer.find(question):
+        inherited = False
+        if not place and not self.retriever.find_places(question):
             place = next((h.get("place") for h in reversed(history) if h.get("place")), None)
-        with self.lock:
-            res = self.retriever.search(question, K, place=place or "auto")
+            inherited = place is not None
+        res = self._search(question, place)
+        if inherited and res["rare"] and not self._relevant(res):
+            place = None
+            res = self._search(question, None)
         hits = res["results"]
-        if not hits or res["fallback"] or hits[0]["score"] < MIN_SCORE:
+        if not self._relevant(res):
             return {
                 "status": "introuvable",
                 "answer": f"Je n’ai rien trouvé de précis dans les guides pour « {question} ».",
@@ -73,6 +78,16 @@ class Backend:
                             if s.split()[-2] not in question.lower()],
             "results": hits,
         }
+
+    def _search(self, question: str, place: str | None) -> dict:
+        with self.lock:
+            return self.retriever.search(question, K, place=place or "auto")
+
+    @staticmethod
+    def _relevant(res: dict) -> bool:
+        hits = res["results"]
+        threshold = MIN_SCORE_PLACE if res["places"] else MIN_SCORE
+        return bool(hits) and not res["fallback"] and hits[0]["score"] >= threshold
 
     def _listings(self, hits: list[dict]) -> dict[str, list[dict]]:
         out: dict[str, list[dict]] = {}
