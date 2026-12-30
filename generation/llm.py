@@ -8,8 +8,22 @@ import urllib.request
 
 from generation.prompts import build_messages
 
-BASE_URL = os.environ.get("VOYARAG_LLM_URL", "https://api.deepseek.com")
-MODEL = os.environ.get("VOYARAG_LLM_MODEL", "deepseek-flash")
+# Fournisseurs compatibles OpenAI ; le premier dont la clé est définie est utilisé
+# (ou celui demandé par VOYARAG_LLM_PROVIDER).
+PROVIDERS = {
+    "gemini": {
+        "key_env": "GEMINI_API_KEY",
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "model": "gemini-helium",
+        "extra": {"reasoning_effort": "minimal"},
+    },
+    "deepseek": {
+        "key_env": "DEEPSEEK_API_KEY",
+        "url": "https://api.deepseek.com",
+        "model": "deepseek-flash",
+        "extra": {"thinking": {"type": "disabled"}},
+    },
+}
 TIMEOUT = 60
 PASSAGES = 5
 MAX_TOKENS = 700
@@ -21,31 +35,42 @@ class LLMError(RuntimeError):
     pass
 
 
+def provider() -> tuple[dict, str] | None:
+    wanted = os.environ.get("VOYARAG_LLM_PROVIDER")
+    for name in ([wanted] if wanted in PROVIDERS else PROVIDERS):
+        key = os.environ.get(PROVIDERS[name]["key_env"])
+        if key:
+            return PROVIDERS[name], key
+    return None
+
+
 def available() -> bool:
-    return bool(os.environ.get("DEEPSEEK_API_KEY"))
+    return provider() is not None
 
 
 def chat(messages: list[dict]) -> str:
-    key = os.environ.get("DEEPSEEK_API_KEY")
-    if not key:
-        raise LLMError("DEEPSEEK_API_KEY non définie")
+    found = provider()
+    if not found:
+        raise LLMError("aucune clé API (GEMINI_API_KEY ou DEEPSEEK_API_KEY)")
+    conf, key = found
     payload = {
-        "model": MODEL,
+        "model": os.environ.get("VOYARAG_LLM_MODEL", conf["model"]),
         "messages": messages,
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
         "stream": False,
-        "thinking": {"type": "disabled"},
+        **conf["extra"],
     }
+    base_url = os.environ.get("VOYARAG_LLM_URL", conf["url"])
     req = urllib.request.Request(
-        f"{BASE_URL.rstrip('/')}/chat/completions",
+        f"{base_url.rstrip('/')}/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
     )
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             data = json.load(resp)
-        return data["choices"][0]["message"]["content"].strip()
+        return (data["choices"][0]["message"]["content"] or "").strip()
     except urllib.error.HTTPError as err:
         raise LLMError(f"HTTP {err.code} : {err.read().decode('utf-8', 'replace')[:200]}") from err
     except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as err:

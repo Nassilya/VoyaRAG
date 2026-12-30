@@ -41,13 +41,20 @@ les résultats restent comparables
 
 ## Génération de la réponse (LLM)
 
-Le serveur (`python api/server.py`) envoie les passages retrouvés à DeepSeek (API compatible
+Le serveur (`python -m api.server`) envoie les passages retrouvés à un LLM (API compatible
 OpenAI), qui rédige la réponse en citant ses sources `[n]`. Les prompts sont dans
 `generation/prompts.py`, l'appel à l'API dans `generation/llm.py`.
 
+Fournisseurs gérés (le premier dont la clé est définie est utilisé) :
+
+| Variable | Fournisseur | Modèle par défaut |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Google Gemini (palier gratuit, clé sur aistudio.google.com/apikey) | `gemini-helium` |
+| `DEEPSEEK_API_KEY` | DeepSeek (payant, clé sur platform.deepseek.com) | `deepseek-flash` |
+
 ```powershell
-$env:DEEPSEEK_API_KEY = "sk-..."          # clé créée sur platform.deepseek.com
-# optionnel : $env:VOYARAG_LLM_MODEL = "deepseek-flash" ; $env:VOYARAG_LLM_URL = "https://api.deepseek.com"
+$env:GEMINI_API_KEY = "..."
+# optionnel : VOYARAG_LLM_PROVIDER (gemini | deepseek), VOYARAG_LLM_MODEL, VOYARAG_LLM_URL
 ```
 
 Sans clé, ou si l'API est indisponible, le serveur renvoie simplement les extraits les plus pertinents.

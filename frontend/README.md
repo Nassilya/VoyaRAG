@@ -26,7 +26,7 @@ Puis, sous Windows, avec `PYTHONUTF8=1` (et `VOYARAG_MODEL=e5-small` si l'index 
 python -m api.server
 ```
 
-Le site est alors sur http://localhost:8765. `api/server.py` envoie les passages retrouvés à un LLM (voir le README principal, section « Génération de la réponse ») ; sans clé `DEEPSEEK_API_KEY`, `answer` contient des extraits bruts.
+Le site est alors sur http://localhost:8765. `api/server.py` envoie les passages retrouvés à un LLM (voir le README principal, section « Génération de la réponse ») ; sans clé API, `answer` contient des extraits bruts.
 
 En ouvrant directement `index.html` (double-clic), l'interface passe en **mode démo** avec les données d'exemple de `js/mock.js` (Lyon, Marseille, Corse, Alpes). Une question contenant « erreur » simule une panne.
 
