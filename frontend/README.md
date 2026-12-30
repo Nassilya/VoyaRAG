@@ -20,7 +20,7 @@ Si Qdrant est déjà chargé, seul le lexique (mots rares et correction des faut
 python -m retrieval.lexical
 ```
 
-Puis, sous Windows, avec `PYTHONUTF8=1` :
+Puis, sous Windows, avec `PYTHONUTF8=1` (et `VOYARAG_MODEL=e5-small` si l'index chargé est celui d'`e5-small`, `bge-m3` par défaut) :
 
 ```
 python -m api.server

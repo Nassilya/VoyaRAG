@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 from functools import partial
@@ -38,7 +39,7 @@ def excerpt(text: str, words: int = 45) -> str:
 
 class Backend:
     def __init__(self):
-        self.retriever = Retriever()
+        self.retriever = Retriever(os.environ.get("VOYARAG_MODEL", "bge-m3"))
         self.listings = load_listings()
         self.lock = threading.Lock()
 
