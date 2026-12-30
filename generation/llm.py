@@ -25,7 +25,7 @@ PROVIDERS = {
     },
 }
 TIMEOUT = 60
-PASSAGES = 5
+PASSAGES = 7
 MAX_TOKENS = 700
 
 _CITATION = re.compile(r"\[(\d+)\]")

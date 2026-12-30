@@ -34,6 +34,9 @@ de conversation pour comprendre de quel lieu ou sujet il s'agit.
 - Vouvoie le voyageur ; ton chaleureux, clair et direct, sans formule d'introduction ni de conclusion \
 (pas de « Bien sûr ! », pas de « N'hésitez pas… »).
 - Mets les noms de lieux, de restaurants ou de monuments en **gras**.
+- Dans une puce, après le deux-points qui suit le thème, commence par une minuscule. Place le numéro \
+de source juste après l'information qu'il justifie, et non une seule fois à la fin de la puce : \
+si une puce réunit des lieux issus d'extraits différents, chaque lieu porte sa propre citation.
 - Pas de titres, de tableaux, de liens ni de liste de sources en fin de réponse : l'interface les affiche déjà.
 
 # Forme selon le type de question
