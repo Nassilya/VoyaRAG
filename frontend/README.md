@@ -26,7 +26,7 @@ Puis, sous Windows, avec `PYTHONUTF8=1` :
 python -m api.server
 ```
 
-Le site est alors sur http://localhost:8765. `api/server.py` utilise `retrieval.search` sans LLM : `answer` contient des extraits bruts, c'est ici que l'étape 3 branche la génération.
+Le site est alors sur http://localhost:8765. `api/server.py` envoie les passages retrouvés à un LLM (voir le README principal, section « Génération de la réponse ») ; sans clé `DEEPSEEK_API_KEY`, `answer` contient des extraits bruts.
 
 En ouvrant directement `index.html` (double-clic), l'interface passe en **mode démo** avec les données d'exemple de `js/mock.js` (Lyon, Marseille, Corse, Alpes). Une question contenant « erreur » simule une panne.
 
@@ -50,7 +50,7 @@ Réponse attendue :
   "listings": {
     "voir": [{"name": "...", "description": "...", "address": "...", "info": "..."}]
   },
-  "sources": [{"title": "Lyon", "url": "https://fr.wikivoyage.org/wiki/Lyon"}],
+  "sources": [{"title": "Lyon", "url": "https://fr.wikivoyage.org/wiki/Lyon", "n": 1}],
   "suggestions": ["Et s’il pleut ?"]
 }
 ```
