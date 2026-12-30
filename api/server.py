@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from generation import llm
 from retrieval.chunking import PROCESSED, read_jsonl
 from retrieval.search import Retriever
 
@@ -64,8 +65,13 @@ class Backend:
         if detected and not place:
             breadcrumb = breadcrumb[:breadcrumb.index(detected) + 1]
         current = place if place in breadcrumb else breadcrumb[-1]
-        lines = [f"- **{h['page_title']} › {h['section']}** : {excerpt(h['text'])}" for h in hits[:EXCERPTS]]
-        answer = "Voici les passages les plus pertinents des guides :\n\n" + "\n".join(lines)
+        generated = self._generate(question, hits, history, current)
+        if generated:
+            answer, sources = generated["answer"], generated["sources"]
+        else:
+            lines = [f"- **{h['page_title']} › {h['section']}** : {excerpt(h['text'])}" for h in hits[:EXCERPTS]]
+            answer = "Voici les passages les plus pertinents des guides :\n\n" + "\n".join(lines)
+            sources = self._sources(hits)
 
         return {
             "status": "ok",
@@ -73,7 +79,7 @@ class Backend:
             "place": current,
             "answer": answer,
             "listings": self._listings(hits),
-            "sources": self._sources(hits),
+            "sources": sources,
             "suggestions": [s.format(current) for s in ("{} : que voir ?", "{} : où manger ?", "{} : où dormir ?")
                             if s.split()[-2] not in question.lower()],
             "results": hits,
@@ -82,6 +88,16 @@ class Backend:
     def _search(self, question: str, place: str | None) -> dict:
         with self.lock:
             return self.retriever.search(question, K, place=place or "auto")
+
+    @staticmethod
+    def _generate(question: str, hits: list[dict], history: list[dict], place: str | None) -> dict | None:
+        if not llm.available():
+            return None
+        try:
+            return llm.generate(question, hits, history, place)
+        except llm.LLMError as err:
+            print(f"LLM indisponible, repli sur les extraits : {err}", file=sys.stderr, flush=True)
+            return None
 
     @staticmethod
     def _relevant(res: dict) -> bool:
@@ -154,7 +170,7 @@ def main() -> int:
 
     print("Chargement du modèle, de l'index et des fiches…", flush=True)
     Handler.backend = Backend()
-    Handler.backend.ask("Que faire à Lyon ?", [], None)
+    Handler.backend._search("Que faire à Lyon ?", None)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), partial(Handler, directory=str(FRONTEND)))
     print(f"Prêt : http://localhost:{args.port}", flush=True)
     try:

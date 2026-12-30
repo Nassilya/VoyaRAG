@@ -39,6 +39,19 @@ python dumps/check_quality.py > data/qualite.txt
 Toute l'équipe utilise le **dump du 1er janvier 2026** (`--date 20260101`), pour que
 les résultats restent comparables
 
+## Génération de la réponse (LLM)
+
+Le serveur (`python api/server.py`) envoie les passages retrouvés à DeepSeek (API compatible
+OpenAI), qui rédige la réponse en citant ses sources `[n]`. Les prompts sont dans
+`generation/prompts.py`, l'appel à l'API dans `generation/llm.py`.
+
+```powershell
+$env:DEEPSEEK_API_KEY = "sk-..."          # clé créée sur platform.deepseek.com
+# optionnel : $env:VOYARAG_LLM_MODEL = "deepseek-flash" ; $env:VOYARAG_LLM_URL = "https://api.deepseek.com"
+```
+
+Sans clé, ou si l'API est indisponible, le serveur renvoie simplement les extraits les plus pertinents.
+
 ## Organisation du code
 
 ```

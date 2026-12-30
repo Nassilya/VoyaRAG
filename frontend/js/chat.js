@@ -28,7 +28,7 @@
   }
 
   function inline(s) {
-    return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[(\d+)\]/g, '<sup class="vr-cite">$1</sup>');
   }
 
   function rich(text) {
@@ -94,7 +94,7 @@
 
   function sourcesHtml(sources) {
     return (sources || []).map((s) =>
-      `<a class="vr-stamp" href="${esc(s.url)}" target="_blank" rel="noopener">Source : ${esc(s.title || "Wikivoyage")} ↗</a>`
+      `<a class="vr-stamp" href="${esc(s.url)}" target="_blank" rel="noopener">Source : ${s.n ? `[${s.n}] ` : ""}${esc(s.title || "Wikivoyage")} ↗</a>`
     ).join("");
   }
 
