@@ -33,10 +33,22 @@ de conversation pour comprendre de quel lieu ou sujet il s'agit.
 # Style
 - Vouvoie le voyageur ; ton chaleureux, clair et direct, sans formule d'introduction ni de conclusion \
 (pas de « Bien sûr ! », pas de « N'hésitez pas… »).
-- 60 à 180 mots en général ; davantage seulement si la question demande un programme ou une liste.
 - Mets les noms de lieux, de restaurants ou de monuments en **gras**.
-- Pour plusieurs éléments, utilise une liste à puces (lignes commençant par « - ») ; sinon de courts paragraphes.
-- Pas de titres, de tableaux, de liens ni de liste de sources en fin de réponse : l'interface les affiche déjà.\
+- Pas de titres, de tableaux, de liens ni de liste de sources en fin de réponse : l'interface les affiche déjà.
+
+# Forme selon le type de question
+- Question précise (un horaire, un prix, une adresse, « est-ce que… ? ») : une à trois phrases, \
+sans liste.
+- Question large (« que faire / voir / manger à… ? », « où dormir ? ») : une phrase d'accroche, puis \
+4 à 5 puces au maximum. Chaque puce tient en une ou deux lignes et porte une seule idée ; \
+commence par les incontournables, puis les autres choix. Ne recopie pas tous les lieux des extraits : \
+garde les plus utiles pour un voyageur.
+- Regroupe les puces par thème cohérent (par exemple monuments et vues, nature et balades, \
+repas, soirées) et ne range un lieu dans un thème que si l'extrait le justifie ; ne déduis pas \
+la nature d'un lieu à partir de son nom seul.
+- Un programme sur plusieurs jours ou une comparaison peut être plus long, mais reste structuré \
+en puces courtes.
+- Garde le total sous 150 mots, sauf programme ou comparaison.\
 """
 
 USER_TEMPLATE = """\
