@@ -88,6 +88,7 @@ body{margin:0}
 .vr-sheet .vr-sources{padding:16px clamp(14px,2.4vw,24px) 18px}
 .vr-note{font-size:12.5px;color:var(--ink2)}
 .vr-cite{font-size:.72em;font-weight:600;margin-left:1px;color:var(--ink2)}
+.vr-cite + .vr-cite::before{content:","}
 .vr-chips{display:flex;flex-wrap:wrap;gap:8px}
 .vr-scroll{scrollbar-width:none}.vr-scroll::-webkit-scrollbar{display:none}
 .vr-suggest{display:flex;gap:8px;overflow-x:auto}
